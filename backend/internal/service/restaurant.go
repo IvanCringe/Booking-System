@@ -11,16 +11,16 @@ import (
 	"github.com/IvanCringe/Booking-System/backend/internal/domain"
 )
 
-//* ErrInvalidID возвращается, когда id ресторана некорректный
+// * ErrInvalidID возвращается, когда id ресторана некорректный
 var ErrInvalidID = errors.New("некорректный id")
 
-//* ErrInvalidRestaurant возвращается, когда данные ресторана не прошли проверку
+// * ErrInvalidRestaurant возвращается, когда данные ресторана не прошли проверку
 var ErrInvalidRestaurant = errors.New("некорректные данные ресторана")
 
-//* maxNameLen, maxAddressLen – лимиты длины полей, как в миграции (в символах)
+// * maxNameLen, maxAddressLen – лимиты длины полей, как в миграции (в символах)
 const maxNameLen, maxAddressLen = 150, 255
 
-//* RestaurantRepository описывает, что service нужно от хранилища ресторанов (реализует repository)
+// * RestaurantRepository описывает, что service нужно от хранилища ресторанов (реализует repository)
 type RestaurantRepository interface {
 	//* GetByID возвращает ресторан по id, при отсутствии domain.ErrNotFound
 	GetByID(ctx context.Context, id int64) (*domain.Restaurant, error)
@@ -34,17 +34,17 @@ type RestaurantRepository interface {
 	Delete(ctx context.Context, id int64) error
 }
 
-//* RestaurantService содержит бизнес-логику ресторанов и работает с данными через repository
+// * RestaurantService содержит бизнес-логику ресторанов и работает с данными через repository
 type RestaurantService struct {
 	repo RestaurantRepository
 }
 
-//* NewRestaurantService создает сервис ресторанов с переданным repository
+// * NewRestaurantService создает сервис ресторанов с переданным repository
 func NewRestaurantService(repo RestaurantRepository) *RestaurantService {
 	return &RestaurantService{repo: repo}
 }
 
-//* GetByID возвращает ресторан по id, при некорректном id ErrInvalidID
+// * GetByID возвращает ресторан по id, при некорректном id ErrInvalidID
 func (s *RestaurantService) GetByID(ctx context.Context, id int64) (*domain.Restaurant, error) {
 	if id <= 0 {
 		return nil, ErrInvalidID
@@ -52,12 +52,12 @@ func (s *RestaurantService) GetByID(ctx context.Context, id int64) (*domain.Rest
 	return s.repo.GetByID(ctx, id)
 }
 
-//* List возвращает все рестораны
+// * List возвращает все рестораны
 func (s *RestaurantService) List(ctx context.Context) ([]*domain.Restaurant, error) {
 	return s.repo.List(ctx)
 }
 
-//* Create проверяет данные ресторана и сохраняет его, при некорректных данных ErrInvalidRestaurant
+// * Create проверяет данные ресторана и сохраняет его, при некорректных данных ErrInvalidRestaurant
 func (s *RestaurantService) Create(ctx context.Context, restaurant domain.Restaurant) (int64, error) {
 	if err := validateRestaurant(restaurant); err != nil {
 		return 0, err
@@ -65,7 +65,7 @@ func (s *RestaurantService) Create(ctx context.Context, restaurant domain.Restau
 	return s.repo.Create(ctx, restaurant)
 }
 
-//* Delete удаляет ресторан по id, при некорректном id ErrInvalidID
+// * Delete удаляет ресторан по id, при некорректном id ErrInvalidID
 func (s *RestaurantService) Delete(ctx context.Context, id int64) error {
 	if id <= 0 {
 		return ErrInvalidID
@@ -73,7 +73,7 @@ func (s *RestaurantService) Delete(ctx context.Context, id int64) error {
 	return s.repo.Delete(ctx, id)
 }
 
-//* Update проверяет id и данные ресторана и обновляет его, id берется из параметра, а не из структуры
+// * Update проверяет id и данные ресторана и обновляет его, id берется из параметра, а не из структуры
 func (s *RestaurantService) Update(ctx context.Context, id int64, restaurant domain.Restaurant) (*domain.Restaurant, error) {
 	if id <= 0 {
 		return nil, ErrInvalidID
@@ -85,7 +85,7 @@ func (s *RestaurantService) Update(ctx context.Context, id int64, restaurant dom
 	return s.repo.Update(ctx, restaurant)
 }
 
-//* isValidPhone проверяет российский номер: 8XXXXXXXXXX или +7XXXXXXXXXX
+// * isValidPhone проверяет российский номер: 8XXXXXXXXXX или +7XXXXXXXXXX
 func isValidPhone(phone string) bool {
 	var r string
 	switch {
@@ -106,7 +106,7 @@ func isValidPhone(phone string) bool {
 	return true
 }
 
-//* validateRestaurant проверяет данные ресторана, при ошибке возвращает ErrInvalidRestaurant с пояснением
+// * validateRestaurant проверяет данные ресторана, при ошибке возвращает ErrInvalidRestaurant с пояснением
 func validateRestaurant(r domain.Restaurant) error {
 	if strings.TrimSpace(r.Name) == "" {
 		return fmt.Errorf("%w: имя пустое", ErrInvalidRestaurant)
